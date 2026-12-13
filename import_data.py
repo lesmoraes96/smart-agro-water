@@ -4,6 +4,7 @@ import botocore
 import urllib3
 from datetime import datetime, timezone, timedelta
 import logging
+import os
 from decimal import Decimal, Inexact, ROUND_HALF_UP
 
 
@@ -27,7 +28,7 @@ def lambda_handler(event, context):
     
     try:
         # Formatação dos dados de entrada utilizados
-        url = '170.247.125.102:5580/getdata'
+        url = os.environ['DEVICE_BASE_URL'] + '/getdata'
         
         # Obter a data e hora atual em UTC
         execucao_utc = datetime.now(timezone.utc)
