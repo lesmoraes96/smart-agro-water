@@ -13,6 +13,7 @@ import urllib3
 import boto3
 import botocore
 import logging
+import os
 
 
 # Configurar o logger
@@ -20,16 +21,10 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Inicializa o recurso DynamoDB com a tabela de medições
-aws_access_key_id = 'myId'
-aws_secret_access_key = 'myKey'
-dynamodb = boto3.resource(
-    'dynamodb',
-    region_name='sa-east-1',
-    aws_access_key_id=aws_access_key_id,
-    aws_secret_access_key=aws_secret_access_key
-)
+# Credentials come from the Lambda execution role (default boto3 credential chain)
+dynamodb = boto3.resource('dynamodb', region_name='sa-east-1')
 table = dynamodb.Table('TabelaMedicoes')
-api_key = 'caa5c4279c90488d86900701232508'
+api_key = os.environ['WEATHER_API_KEY']  # weatherapi.com key, set as a Lambda environment variable
 
 
 class HttpRequestError(Exception):
@@ -229,7 +224,7 @@ def calcular_tempo_irrigacao(densidade_solo, area_solo, profundidade_solo, umida
 def realizar_post(tempo):
     http = urllib3.PoolManager()
     headers = {'Content-Type': 'application/json'}
-    url = '170.247.125.102:5580/solenoide'
+    url = os.environ['DEVICE_BASE_URL'] + '/solenoide'
     url_envio = url + '?tempo=' + str(tempo)
     logger.info(f"Fazendo solicitacao HTTP para {url_envio}")
     try:
@@ -398,7 +393,7 @@ def calcular_valor_previsto_medio(valor_predito, previsao_tempo, medida):
 
 def get_gps_values():
     # Obtem localizacao latitude e longitude do GPS
-    url = '170.247.125.102:5580/getdata'
+    url = os.environ['DEVICE_BASE_URL'] + '/getdata'
     logger.info(f"Fazendo solicitacao HTTP para {url}")
     http = urllib3.PoolManager()
     try:
